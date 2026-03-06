@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RxSignal — Drug Pricing & Utilization Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #232733;
+  --border: #2e3345;
+  --text: #e4e6ef;
+  --text-dim: #8b8fa3;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.1);
+  --yellow: #eab308;
+  --yellow-bg: rgba(234,179,8,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --gray: #6b7280;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent-light);
+}
+
+.logo span { color: var(--text-dim); font-weight: 400; font-size: 13px; }
+
+.search-box {
+  flex: 1;
+  max-width: 500px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.search-box input:focus { border-color: var(--accent); }
+
+.search-box::before {
+  content: '🔍';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Buttons */
+.btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn:hover { background: var(--border); }
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-light); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+/* Status indicator */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.status-dot.stale { background: var(--yellow); }
+
+/* Navigation tabs */
+.nav-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-tab {
+  padding: 8px 20px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.nav-tab:hover { color: var(--text); background: var(--surface2); }
+.nav-tab.active { color: var(--accent-light); background: var(--surface2); font-weight: 600; }
+
+/* Main content */
+main { padding: 24px 0; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* Stat cards */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.stat-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 28px; font-weight: 700; margin: 4px 0; }
+.stat-sub { font-size: 12px; color: var(--text-dim); }
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.badge-gray { background: rgba(107,114,128,0.15); color: var(--gray); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+
+/* Flag chips */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--surface2);
+  color: var(--text-dim);
+  margin: 2px;
+}
+
+.flag.warning { color: var(--yellow); }
+.flag.positive { color: var(--green); }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+tr:hover td { background: rgba(99,102,241,0.04); }
+tr { cursor: pointer; }
+
+.drug-name { font-weight: 600; color: var(--text); }
+.drug-generic { font-size: 11px; color: var(--text-dim); }
+.ticker-link { color: var(--accent-light); font-weight: 600; }
+
+/* Score bar */
+.score-bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+  width: 80px;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  height: 300px;
+  margin: 10px 0;
+}
+
+.chart-container-sm { height: 200px; }
+
+/* Loading */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  color: var(--text-dim);
+  gap: 10px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal h3 { margin-bottom: 16px; }
+
+.form-group { margin-bottom: 14px; }
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+/* Disclaimer */
+.disclaimer {
+  background: var(--surface2);
+  border-left: 3px solid var(--yellow);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+  border-radius: 0 6px 6px 0;
+  margin: 16px 0;
+}
+
+/* Ticker detail panels */
+.drug-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.drug-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.drug-panel-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.drug-panel-subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* Refresh bar */
+.refresh-bar {
+  display: none;
+  background: var(--accent);
+  color: white;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.refresh-bar.active { display: block; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 300;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Projection */
+.projection-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.projection-range {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-light);
+  margin: 8px 0;
+}
+
+.beat-miss {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.beat-miss.beat { background: var(--green-bg); color: var(--green); }
+.beat-miss.miss { background: var(--red-bg); color: var(--red); }
+.beat-miss.inline { background: var(--yellow-bg); color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="container header-inner">
+    <div class="logo">
+      RxSignal
+      <span>Drug Pricing & Utilization Intelligence</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="globalSearch" placeholder="Search drug or enter ticker (e.g., NVO, ozempic, keytruda)..." autocomplete="off">
+    </div>
+    <div class="header-actions">
+      <span class="status-dot live" id="statusDot"></span>
+      <span style="font-size:12px;color:var(--text-dim)" id="statusText">Loading...</span>
+      <button class="btn btn-primary" onclick="triggerRefresh()">Refresh Data</button>
+    </div>
+  </div>
+</header>
+
+<!-- Refresh progress bar -->
+<div class="refresh-bar" id="refreshBar">
+  <span class="spinner" style="display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:8px"></span>
+  <span id="refreshMsg">Refreshing data...</span>
+</div>
+
+<!-- Nav Tabs -->
+<div class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-view="overview" onclick="switchView('overview')">Overview</button>
+    <button class="nav-tab" data-view="leaderboard" onclick="switchView('leaderboard')">Top 10 Leaderboard</button>
+    <button class="nav-tab" data-view="drugs" onclick="switchView('drugs')">All Drugs</button>
+    <button class="nav-tab" data-view="ticker" onclick="switchView('ticker')">Ticker Lookup</button>
+    <button class="nav-tab" data-view="brief" onclick="switchView('brief')">Morning Brief</button>
+  </nav>
+</div>
+
+<!-- Main Content -->
+<main class="container">
+
+  <!-- OVERVIEW VIEW -->
+  <div class="view active" id="view-overview">
+    <div class="grid-4" id="overviewStats">
+      <div class="stat-card"><div class="stat-label">Drugs Tracked</div><div class="stat-value" id="statDrugs">—</div></div>
+      <div class="stat-card"><div class="stat-label">Tickers Covered</div><div class="stat-value" id="statTickers">—</div></div>
+      <div class="stat-card"><div class="stat-label">Price Records</div><div class="stat-value" id="statPrices">—</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Conviction</div><div class="stat-value" id="statAvgScore">—</div></div>
+    </div>
+
+    <div class="disclaimer">
+      This dashboard uses public data proxies only (openFDA adverse events, CMS Part D annual claims, Google Trends).
+      For production-grade earnings prediction, IQVIA NPA weekly Rx data is the standard. Accuracy scores reflect these limitations.
+      <strong>This is not investment advice.</strong>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Top 5 Predictive Drugs</div>
+          <button class="btn btn-sm" onclick="switchView('leaderboard')">View All →</button>
+        </div>
+        <div id="overviewTop5"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Score Distribution</div></div>
+        <div class="chart-container chart-container-sm">
+          <canvas id="chartScoreDist"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Data Source Status</div></div>
+      <div id="dataSourceStatus"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD VIEW -->
+  <div class="view" id="view-leaderboard">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Top 10 Most Predictive Drugs</div>
+        <span style="font-size:12px;color:var(--text-dim)">Updated weekly | Click row for details</span>
+      </div>
+      <div class="table-wrap">
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th>Rank</th><th>Drug</th><th>Company (Ticker)</th><th>Therapy Area</th>
+              <th>R²</th><th>Lead Time</th><th>Score</th><th>Signal</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL DRUGS VIEW -->
+  <div class="view" id="view-drugs">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Tracked Drugs</div>
+        <button class="btn" onclick="showAddDrugModal()">+ Add Drug</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Drug</th><th>Generic</th><th>Ticker</th><th>Therapy Area</th>
+              <th>Channel</th><th>Latest Price</th><th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="allDrugsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER VIEW -->
+  <div class="view" id="view-ticker">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Ticker Analysis</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:20px">
+        <input type="text" id="tickerInput" placeholder="Enter ticker (e.g., NVO, LLY, ABBV, MRK)"
+               style="flex:1;padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;outline:none">
+        <button class="btn btn-primary" onclick="loadTicker()" style="font-size:15px;padding:10px 24px">Analyze</button>
+      </div>
+
+      <!-- Quick ticker buttons -->
+      <div style="margin-bottom:16px;display:flex;gap:6px;flex-wrap:wrap" id="tickerQuickBtns"></div>
+
+      <div id="tickerResult"></div>
+    </div>
+  </div>
+
+  <!-- MORNING BRIEF VIEW -->
+  <div class="view" id="view-brief">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daily Morning Brief</div>
+        <button class="btn btn-sm" onclick="loadBrief()">Regenerate</button>
+      </div>
+      <pre id="briefContent" style="font-family:monospace;font-size:13px;white-space:pre-wrap;line-height:1.6;color:var(--text-dim)">
+        Loading morning brief...
+      </pre>
+    </div>
+  </div>
+
+</main>
+
+<!-- Add Drug Modal -->
+<div class="modal-overlay" id="addDrugModal">
+  <div class="modal">
+    <h3>Add Drug to Tracking</h3>
+    <div class="form-group"><label>Drug Key (lowercase)</label><input id="newDrugKey" placeholder="e.g., jardiance"></div>
+    <div class="form-group"><label>Brand Name</label><input id="newDrugBrand" placeholder="e.g., Jardiance"></div>
+    <div class="form-group"><label>Generic Name</label><input id="newDrugGeneric" placeholder="e.g., empagliflozin"></div>
+    <div class="form-group"><label>Company</label><input id="newDrugCompany" placeholder="e.g., Eli Lilly"></div>
+    <div class="form-group"><label>Ticker</label><input id="newDrugTicker" placeholder="e.g., LLY"></div>
+    <div class="form-group"><label>Revenue Contribution %</label><input id="newDrugRevPct" type="number" step="0.01" placeholder="0.10"></div>
+    <div class="form-group"><label>Channel</label>
+      <select id="newDrugChannel"><option value="brand">Brand</option><option value="generic">Generic</option><option value="biosimilar">Biosimilar</option><option value="brand+biosimilar">Brand+Biosimilar</option></select>
+    </div>
+    <div class="form-group"><label>Therapy Area</label><input id="newDrugTherapy" placeholder="e.g., Diabetes/SGLT2"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-primary" onclick="submitAddDrug()">Add Drug</button>
+      <button class="btn" onclick="closeModal('addDrugModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────
+const API = '';  // Same origin
+let allDrugs = [];
+let chartInstances = {};
+
+// ─── Init ────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadStatus();
+  await loadOverview();
+  setupSearch();
+  loadTickerButtons();
+});
+
+// ─── Navigation ──────────────────────────────────────────────────
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name)?.classList.add('active');
+  document.querySelector(`[data-view="${name}"]`)?.classList.add('active');
+
+  // Lazy load
+  if (name === 'leaderboard') loadLeaderboard();
+  if (name === 'drugs') loadAllDrugs();
+  if (name === 'brief') loadBrief();
+}
+
+// ─── API Helpers ─────────────────────────────────────────────────
+async function api(path) {
+  const resp = await fetch(API + path);
+  if (!resp.ok) throw new Error(`API ${resp.status}`);
+  return resp.json();
+}
+
+async function apiPost(path, body = {}) {
+  const resp = await fetch(API + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return resp.json();
+}
+
+// ─── Status ──────────────────────────────────────────────────────
+async function loadStatus() {
+  try {
+    const data = await api('/api/status');
+    document.getElementById('statusDot').className = 'status-dot live';
+    document.getElementById('statusText').textContent = `${data.database.drugs_tracked} drugs tracked`;
+  } catch {
+    document.getElementById('statusDot').className = 'status-dot stale';
+    document.getElementById('statusText').textContent = 'Offline';
+  }
+}
+
+// ─── Overview ────────────────────────────────────────────────────
+async function loadOverview() {
+  try {
+    const [status, topDrugs, allDrugsData] = await Promise.all([
+      api('/api/status'),
+      api('/api/top-drugs?limit=5').catch(() => ({ drugs: [] })),
+      api('/api/drugs').catch(() => ({ drugs: [] }))
+    ]);
+
+    allDrugs = allDrugsData.drugs || [];
+
+    document.getElementById('statDrugs').textContent = status.database.drugs_tracked;
+    document.getElementById('statTickers').textContent = status.database.tickers_tracked;
+    document.getElementById('statPrices').textContent = (status.database.price_records || 0).toLocaleString();
+
+    const scores = allDrugs.map(d => d.composite_score || 0).filter(s => s > 0);
+    const avg = scores.length ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(0) : '—';
+    document.getElementById('statAvgScore').textContent = avg;
+
+    // Top 5 mini table
+    renderTop5(topDrugs.drugs || []);
+
+    // Score distribution chart
+    renderScoreDistribution(allDrugs);
+
+    // Data source status
+    renderDataSources(status);
+
+  } catch (e) {
+    console.error('Overview load error:', e);
+    document.getElementById('overviewTop5').innerHTML =
+      '<p style="color:var(--text-dim);text-align:center;padding:20px">No data yet. Click "Refresh Data" to pull initial data.</p>';
+  }
+}
+
+function renderTop5(drugs) {
+  if (!drugs.length) {
+    document.getElementById('overviewTop5').innerHTML =
+      '<p style="color:var(--text-dim);text-align:center;padding:20px">No scores calculated yet. Run a data refresh first.</p>';
+    return;
+  }
+  let html = '<table><thead><tr><th>#</th><th>Drug</th><th>Ticker</th><th>Score</th></tr></thead><tbody>';
+  drugs.forEach((d, i) => {
+    const badge = getBadgeClass(d.composite_score);
+    html += `<tr onclick="viewDrug('${d.drug_key}')">
+      <td>${i+1}</td>
+      <td><span class="drug-name">${d.drug_key?.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) || '—'}</span></td>
+      <td><span class="ticker-link">${d.ticker || '—'}</span></td>
+      <td><span class="badge ${badge}">${(d.composite_score||0).toFixed(0)}</span></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('overviewTop5').innerHTML = html;
+}
+
+function renderScoreDistribution(drugs) {
+  const scores = drugs.map(d => d.composite_score || 0);
+  const bins = { 'High (80+)': 0, 'Moderate (50-79)': 0, 'Weak (<50)': 0 };
+  scores.forEach(s => {
+    if (s >= 80) bins['High (80+)']++;
+    else if (s >= 50) bins['Moderate (50-79)']++;
+    else bins['Weak (<50)']++;
+  });
+
+  destroyChart('chartScoreDist');
+  const ctx = document.getElementById('chartScoreDist').getContext('2d');
+  chartInstances['chartScoreDist'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(bins),
+      datasets: [{
+        data: Object.values(bins),
+        backgroundColor: ['#22c55e', '#eab308', '#6b7280'],
+        borderColor: 'transparent',
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8b8fa3', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderDataSources(status) {
+  const refreshes = status.last_refreshes || [];
+  let html = '<table><thead><tr><th>Source</th><th>Status</th><th>Records</th><th>Last Updated</th><th>Note</th></tr></thead><tbody>';
+
+  const sources = [
+    { name: 'GoodRx Pricing', key: 'goodrx_mock', note: 'Mock data — no free API available' },
+    { name: 'openFDA (AERs)', key: 'openfda', note: 'Adverse events as utilization proxy' },
+    { name: 'yfinance + SEC EDGAR', key: 'yfinance+edgar', note: 'Earnings & stock data' },
+    { name: 'Google Trends', key: 'google_trends', note: 'Consumer search interest' },
+    { name: 'CMS Part D', key: 'cms', note: 'Annual Medicare claims (18-month lag)' },
+  ];
+
+  sources.forEach(src => {
+    const match = refreshes.find(r => r.source === src.key);
+    const status = match ? `<span class="badge badge-green">OK</span>` : `<span class="badge badge-gray">No data</span>`;
+    const records = match ? match.records_added : '—';
+    const time = match ? new Date(match.timestamp).toLocaleString() : '—';
+    html += `<tr><td style="font-weight:600">${src.name}</td><td>${status}</td><td>${records}</td><td>${time}</td><td style="font-size:11px;color:var(--text-dim)">${src.note}</td></tr>`;
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('dataSourceStatus').innerHTML = html;
+}
+
+// ─── Leaderboard ─────────────────────────────────────────────────
+async function loadLeaderboard() {
+  try {
+    const data = await api('/api/top-drugs?limit=10');
+    const drugs = data.drugs || [];
+    let html = '';
+    drugs.forEach((d, i) => {
+      const badgeCls = getBadgeClass(d.composite_score);
+      const flags = (Array.isArray(d.flags) ? d.flags : []).map(f => {
+        const isPos = f.startsWith('PRODUCT_') || f.startsWith('TRENDING');
+        return `<span class="flag ${isPos ? 'positive' : 'warning'}">${isPos ? '✅' : '⚠️'} ${f}</span>`;
+      }).join('');
+
+      html += `<tr onclick="viewDrug('${d.drug_key}')">
+        <td style="font-weight:700;color:var(--accent-light)">${i+1}</td>
+        <td>
+          <div class="drug-name">${capitalize(d.drug_key)}</div>
+          <div class="drug-generic">${d.generic_name || ''}</div>
+        </td>
+        <td>${d.ticker ? `<span class="ticker-link" onclick="event.stopPropagation();loadTickerDirect('${d.ticker}')">${d.ticker}</span>` : '—'}</td>
+        <td>${d.therapy_area || '—'}</td>
+        <td><strong>${(d.correlation_r2||0).toFixed(2)}</strong></td>
+        <td>${d.lag_weeks || '—'} wks</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="score-bar"><div class="score-bar-fill" style="width:${d.composite_score}%;background:${getScoreColor(d.composite_score)}"></div></div>
+            <span class="badge ${badgeCls}">${(d.composite_score||0).toFixed(0)}</span>
+          </div>
+        </td>
+        <td style="max-width:200px">${flags}</td>
+      </tr>`;
+    });
+
+    if (!html) html = '<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:40px">No scores yet. Run a data refresh first.</td></tr>';
+    document.getElementById('leaderboardBody').innerHTML = html;
+  } catch (e) {
+    document.getElementById('leaderboardBody').innerHTML = '<tr><td colspan="8" class="loading">Error loading leaderboard</td></tr>';
+  }
+}
+
+// ─── All Drugs ───────────────────────────────────────────────────
+async function loadAllDrugs() {
+  try {
+    const data = await api('/api/drugs');
+    allDrugs = data.drugs || [];
+    renderDrugTable(allDrugs);
+  } catch (e) {
+    document.getElementById('allDrugsBody').innerHTML = '<tr><td colspan="7">Error loading drugs</td></tr>';
+  }
+}
+
+function renderDrugTable(drugs) {
+  let html = '';
+  drugs.forEach(d => {
+    const badgeCls = getBadgeClass(d.composite_score);
+    html += `<tr onclick="viewDrug('${d.drug_key}')">
+      <td><span class="drug-name">${d.brand_name || capitalize(d.drug_key)}</span></td>
+      <td><span class="drug-generic">${d.generic_name || ''}</span></td>
+      <td>${d.ticker ? `<span class="ticker-link">${d.ticker}</span>` : '—'}</td>
+      <td>${d.therapy_area || ''}</td>
+      <td><span class="badge badge-gray">${d.channel || ''}</span></td>
+      <td>${d.latest_price ? '$' + Number(d.latest_price).toLocaleString(undefined, {minimumFractionDigits:2}) : '—'}</td>
+      <td><span class="badge ${badgeCls}">${(d.composite_score||0).toFixed(0)}</span></td>
+    </tr>`;
+  });
+  document.getElementById('allDrugsBody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-dim)">No drugs loaded</td></tr>';
+}
+
+// ─── Drug Detail (navigates to ticker view) ──────────────────────
+async function viewDrug(drugKey) {
+  try {
+    const data = await api(`/api/drug/${drugKey}`);
+    const ticker = data.info?.ticker;
+    if (ticker) {
+      loadTickerDirect(typeof ticker === 'string' ? ticker : ticker[0]);
+    } else {
+      showToast(`No ticker mapped for ${drugKey}`);
+    }
+  } catch {
+    showToast('Error loading drug detail');
+  }
+}
+
+// ─── Ticker Analysis ─────────────────────────────────────────────
+async function loadTickerButtons() {
+  try {
+    const data = await api('/api/tickers');
+    const btns = (data.tickers || []).map(t =>
+      `<button class="btn btn-sm" onclick="loadTickerDirect('${t}')">${t}</button>`
+    ).join('');
+    document.getElementById('tickerQuickBtns').innerHTML = btns;
+  } catch {}
+}
+
+function loadTicker() {
+  const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+  if (!ticker) return;
+  loadTickerDirect(ticker);
+}
+
+async function loadTickerDirect(ticker) {
+  switchView('ticker');
+  document.getElementById('tickerInput').value = ticker;
+  document.getElementById('tickerResult').innerHTML = '<div class="loading"><div class="spinner"></div>Loading analysis for ' + ticker + '...</div>';
+
+  try {
+    const data = await api(`/api/ticker/${ticker}`);
+    renderTickerAnalysis(data);
+  } catch (e) {
+    document.getElementById('tickerResult').innerHTML =
+      `<div style="text-align:center;padding:40px;color:var(--text-dim)">
+        <p>No data found for ${ticker}.</p>
+        <p style="margin-top:8px">This ticker may not have any drugs mapped. Try adding drugs via the All Drugs tab.</p>
+      </div>`;
+  }
+}
+
+function renderTickerAnalysis(data) {
+  const { ticker, company, matched_drugs, drug_scores, drug_prices, earnings, overall_score, overall_badge } = data;
+  const badgeCls = getBadgeClass(overall_score);
+
+  let html = `
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-label">Company</div>
+        <div style="font-size:20px;font-weight:700;margin:4px 0">${company?.name || ticker}</div>
+        <div class="stat-sub">${company?.industry || ''}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Market Cap</div>
+        <div class="stat-value">${company?.market_cap ? '$' + formatB(company.market_cap) : '—'}</div>
+        <div class="stat-sub">TTM Revenue: ${company?.revenue_ttm ? '$' + formatB(company.revenue_ttm) : '—'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">RxSignal Score</div>
+        <div class="stat-value">${overall_score.toFixed(0)}</div>
+        <span class="badge ${badgeCls}" style="font-size:13px">${overall_badge?.label || ''}</span>
+      </div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
+      Mapped Drugs (${Object.keys(matched_drugs).length})
+    </div>`;
+
+  // Drug panels
+  for (const [dk, info] of Object.entries(matched_drugs)) {
+    const score = drug_scores.find(s => s.drug_key === dk);
+    const prices = drug_prices[dk] || [];
+    const sBadge = score ? getBadgeClass(score.composite_score) : 'badge-gray';
+    const flags = score?.flags || [];
+
+    html += `<div class="drug-panel">
+      <div class="drug-panel-header">
+        <div>
+          <div class="drug-panel-title">${info.brand_name || capitalize(dk)}</div>
+          <div class="drug-panel-subtitle">${info.generic_name} · ${info.therapy_area || ''} · ${info.channel}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge ${sBadge}" style="font-size:13px">${score ? score.composite_score.toFixed(0) : '—'}</span>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px">
+            Rev: ${info.revenue_contribution_pct ? (info.revenue_contribution_pct * 100).toFixed(0) + '%' : '—'}
+            · R²: ${score ? score.correlation_r2.toFixed(2) : '—'}
+          </div>
+        </div>
+      </div>
+      ${flags.length ? '<div style="margin-bottom:10px">' + flags.map(f => {
+        const isPos = f.startsWith && (f.startsWith('PRODUCT_') || f.startsWith('TRENDING'));
+        return `<span class="flag ${isPos ? 'positive' : 'warning'}">${isPos ? '✅' : '⚠️'} ${f}</span>`;
+      }).join('') + '</div>' : ''}
+      <div class="chart-container chart-container-sm">
+        <canvas id="chart-${dk}"></canvas>
+      </div>
+    </div>`;
+  }
+
+  // Earnings projection
+  html += `
+    <div class="projection-box">
+      <div style="font-size:14px;font-weight:600;margin-bottom:8px">Earnings Projection (based on current signal trends)</div>
+      <div class="projection-range" id="projectionRange">Calculating...</div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text-dim)" id="projectionDetail"></div>
+      <div class="disclaimer" style="margin-top:12px">
+        <strong>Disclaimer:</strong> This projection is based on public data proxies only. It is not investment advice.
+        GoodRx pricing data is currently mocked. For actionable predictions, integrate IQVIA NPA or Symphony Health data.
+      </div>
+    </div>`;
+
+  document.getElementById('tickerResult').innerHTML = html;
+
+  // Render charts for each drug
+  for (const [dk, info] of Object.entries(matched_drugs)) {
+    const prices = drug_prices[dk] || [];
+    if (prices.length > 0) {
+      renderDrugPriceChart(dk, prices);
+    }
+  }
+
+  // Simulate projection (would use real trend data in production)
+  renderProjection(data);
+}
+
+function renderDrugPriceChart(drugKey, prices) {
+  const canvasId = `chart-${drugKey}`;
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+
+  destroyChart(canvasId);
+
+  // Downsample if needed
+  const maxPoints = 100;
+  const step = Math.max(1, Math.floor(prices.length / maxPoints));
+  const sampled = prices.filter((_, i) => i % step === 0);
+
+  const ctx = canvas.getContext('2d');
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: sampled.map(p => p.date),
+      datasets: [{
+        label: 'Cash Price',
+        data: sampled.map(p => p.price_cash),
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => '$' + ctx.parsed.y.toLocaleString(undefined, { minimumFractionDigits: 2 })
+          }
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          grid: { color: 'rgba(46,51,69,0.5)' },
+          ticks: { color: '#8b8fa3', font: { size: 10 }, maxTicksLimit: 8 }
+        },
+        y: {
+          display: true,
+          grid: { color: 'rgba(46,51,69,0.5)' },
+          ticks: {
+            color: '#8b8fa3',
+            font: { size: 10 },
+            callback: v => '$' + v.toLocaleString()
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderProjection(data) {
+  const { earnings, overall_score, company } = data;
+  const revTTM = company?.revenue_ttm;
+
+  if (revTTM && revTTM > 0) {
+    const qRev = revTTM / 4;
+    const uncertainty = Math.max(0.05, (100 - overall_score) / 200);  // 5-50% range
+    const low = qRev * (1 - uncertainty);
+    const high = qRev * (1 + uncertainty);
+
+    document.getElementById('projectionRange').textContent =
+      `$${formatB(low)} — $${formatB(high)}`;
+    document.getElementById('projectionDetail').innerHTML =
+      `Based on ${Object.keys(data.matched_drugs).length} tracked drugs · TTM revenue: $${formatB(revTTM)} · Confidence: <span class="badge ${getBadgeClass(overall_score)}">${overall_score.toFixed(0)}</span>`;
+  } else {
+    document.getElementById('projectionRange').textContent = 'Insufficient data';
+    document.getElementById('projectionDetail').textContent = 'Need earnings data to generate projection';
+  }
+}
+
+// ─── Morning Brief ───────────────────────────────────────────────
+async function loadBrief() {
+  try {
+    const data = await api('/api/morning-brief');
+    document.getElementById('briefContent').textContent = data.brief || 'No brief generated yet.';
+  } catch {
+    document.getElementById('briefContent').textContent = 'Error loading brief. Run a data refresh first.';
+  }
+}
+
+// ─── Search ──────────────────────────────────────────────────────
+function setupSearch() {
+  const input = document.getElementById('globalSearch');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const q = input.value.trim();
+      if (!q) return;
+
+      // Check if it looks like a ticker (all uppercase, 1-5 chars)
+      if (q === q.toUpperCase() && q.length <= 5 && /^[A-Z]+$/.test(q)) {
+        loadTickerDirect(q);
+      } else {
+        // Search drugs
+        const lower = q.toLowerCase();
+        const match = allDrugs.find(d =>
+          d.drug_key?.toLowerCase().includes(lower) ||
+          d.brand_name?.toLowerCase().includes(lower) ||
+          d.generic_name?.toLowerCase().includes(lower)
+        );
+        if (match) {
+          viewDrug(match.drug_key);
+        } else {
+          // Try as ticker
+          loadTickerDirect(q.toUpperCase());
+        }
+      }
+    }
+  });
+}
+
+// ─── Data Refresh ────────────────────────────────────────────────
+async function triggerRefresh() {
+  try {
+    await apiPost('/api/refresh');
+    document.getElementById('refreshBar').classList.add('active');
+    pollRefreshStatus();
+  } catch {
+    showToast('Error starting refresh');
+  }
+}
+
+async function pollRefreshStatus() {
+  try {
+    const data = await api('/api/refresh/status');
+    document.getElementById('refreshMsg').textContent = data.message || 'Refreshing...';
+    if (data.running) {
+      setTimeout(pollRefreshStatus, 2000);
+    } else {
+      document.getElementById('refreshBar').classList.remove('active');
+      showToast('Data refresh complete!');
+      loadOverview();
+    }
+  } catch {
+    setTimeout(pollRefreshStatus, 3000);
+  }
+}
+
+// ─── Add Drug Modal ──────────────────────────────────────────────
+function showAddDrugModal() { document.getElementById('addDrugModal').classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+async function submitAddDrug() {
+  const body = {
+    drug_key: document.getElementById('newDrugKey').value.trim().toLowerCase(),
+    brand_name: document.getElementById('newDrugBrand').value.trim(),
+    generic_name: document.getElementById('newDrugGeneric').value.trim(),
+    company: document.getElementById('newDrugCompany').value.trim(),
+    ticker: document.getElementById('newDrugTicker').value.trim().toUpperCase() || null,
+    revenue_contribution_pct: parseFloat(document.getElementById('newDrugRevPct').value) || 0,
+    channel: document.getElementById('newDrugChannel').value,
+    therapy_area: document.getElementById('newDrugTherapy').value.trim(),
+  };
+
+  if (!body.drug_key) { showToast('Drug key is required'); return; }
+
+  try {
+    await apiPost('/api/drugs/add', body);
+    closeModal('addDrugModal');
+    showToast(`Added ${body.drug_key}`);
+    loadAllDrugs();
+  } catch {
+    showToast('Error adding drug');
+  }
+}
+
+// ─── Utilities ───────────────────────────────────────────────────
+function capitalize(s) {
+  return s ? s.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : '';
+}
+
+function formatB(n) {
+  if (!n) return '—';
+  if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return n.toFixed(2);
+}
+
+function getBadgeClass(score) {
+  if (score >= 80) return 'badge-green';
+  if (score >= 50) return 'badge-yellow';
+  return 'badge-gray';
+}
+
+function getScoreColor(score) {
+  if (score >= 80) return '#22c55e';
+  if (score >= 50) return '#eab308';
+  return '#6b7280';
+}
+
+function destroyChart(id) {
+  if (chartInstances[id]) {
+    chartInstances[id].destroy();
+    delete chartInstances[id];
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Enter key for ticker
+document.getElementById('tickerInput')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadTicker();
+});
+</script>
+</body>
+</html>

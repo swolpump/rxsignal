@@ -1,0 +1,272 @@
+{
+  "ozempic": {
+    "generic_name": "semaglutide",
+    "brand_name": "Ozempic",
+    "company": "Novo Nordisk",
+    "ticker": "NVO",
+    "revenue_contribution_pct": 0.38,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Diabetes"
+  },
+  "wegovy": {
+    "generic_name": "semaglutide",
+    "brand_name": "Wegovy",
+    "company": "Novo Nordisk",
+    "ticker": "NVO",
+    "revenue_contribution_pct": 0.22,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Obesity"
+  },
+  "mounjaro": {
+    "generic_name": "tirzepatide",
+    "brand_name": "Mounjaro",
+    "company": "Eli Lilly",
+    "ticker": "LLY",
+    "revenue_contribution_pct": 0.25,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Diabetes"
+  },
+  "zepbound": {
+    "generic_name": "tirzepatide",
+    "brand_name": "Zepbound",
+    "company": "Eli Lilly",
+    "ticker": "LLY",
+    "revenue_contribution_pct": 0.15,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Obesity"
+  },
+  "trulicity": {
+    "generic_name": "dulaglutide",
+    "brand_name": "Trulicity",
+    "company": "Eli Lilly",
+    "ticker": "LLY",
+    "revenue_contribution_pct": 0.08,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Diabetes"
+  },
+  "victoza": {
+    "generic_name": "liraglutide",
+    "brand_name": "Victoza",
+    "company": "Novo Nordisk",
+    "ticker": "NVO",
+    "revenue_contribution_pct": 0.05,
+    "channel": "brand",
+    "therapy_area": "GLP-1/Diabetes"
+  },
+  "keytruda": {
+    "generic_name": "pembrolizumab",
+    "brand_name": "Keytruda",
+    "company": "Merck",
+    "ticker": "MRK",
+    "revenue_contribution_pct": 0.42,
+    "channel": "brand",
+    "therapy_area": "Oncology/IO"
+  },
+  "opdivo": {
+    "generic_name": "nivolumab",
+    "brand_name": "Opdivo",
+    "company": "Bristol-Myers Squibb",
+    "ticker": "BMY",
+    "revenue_contribution_pct": 0.18,
+    "channel": "brand",
+    "therapy_area": "Oncology/IO"
+  },
+  "tecentriq": {
+    "generic_name": "atezolizumab",
+    "brand_name": "Tecentriq",
+    "company": "Roche",
+    "ticker": "RHHBY",
+    "revenue_contribution_pct": 0.06,
+    "channel": "brand",
+    "therapy_area": "Oncology/IO"
+  },
+  "lynparza": {
+    "generic_name": "olaparib",
+    "brand_name": "Lynparza",
+    "company": "AstraZeneca",
+    "ticker": "AZN",
+    "revenue_contribution_pct": 0.05,
+    "channel": "brand",
+    "therapy_area": "Oncology/Targeted"
+  },
+  "ibrance": {
+    "generic_name": "palbociclib",
+    "brand_name": "Ibrance",
+    "company": "Pfizer",
+    "ticker": "PFE",
+    "revenue_contribution_pct": 0.08,
+    "channel": "brand",
+    "therapy_area": "Oncology/Targeted"
+  },
+  "skyrizi": {
+    "generic_name": "risankizumab",
+    "brand_name": "Skyrizi",
+    "company": "AbbVie",
+    "ticker": "ABBV",
+    "revenue_contribution_pct": 0.15,
+    "channel": "brand",
+    "therapy_area": "Immunology"
+  },
+  "rinvoq": {
+    "generic_name": "upadacitinib",
+    "brand_name": "Rinvoq",
+    "company": "AbbVie",
+    "ticker": "ABBV",
+    "revenue_contribution_pct": 0.10,
+    "channel": "brand",
+    "therapy_area": "Immunology"
+  },
+  "humira": {
+    "generic_name": "adalimumab",
+    "brand_name": "Humira",
+    "company": "AbbVie",
+    "ticker": "ABBV",
+    "revenue_contribution_pct": 0.18,
+    "channel": "brand+biosimilar",
+    "therapy_area": "Immunology"
+  },
+  "hadlima": {
+    "generic_name": "adalimumab-bwwd",
+    "brand_name": "Hadlima",
+    "company": "Samsung Bioepis/Organon",
+    "ticker": "OGN",
+    "revenue_contribution_pct": 0.05,
+    "channel": "biosimilar",
+    "therapy_area": "Immunology"
+  },
+  "opsumit": {
+    "generic_name": "macitentan",
+    "brand_name": "Opsumit",
+    "company": "Johnson & Johnson",
+    "ticker": "JNJ",
+    "revenue_contribution_pct": 0.02,
+    "channel": "brand",
+    "therapy_area": "Pulmonary Hypertension"
+  },
+  "uptravi": {
+    "generic_name": "selexipag",
+    "brand_name": "Uptravi",
+    "company": "Johnson & Johnson",
+    "ticker": "JNJ",
+    "revenue_contribution_pct": 0.02,
+    "channel": "brand",
+    "therapy_area": "Pulmonary Hypertension"
+  },
+  "tyvaso": {
+    "generic_name": "treprostinil",
+    "brand_name": "Tyvaso",
+    "company": "United Therapeutics",
+    "ticker": "UTHR",
+    "revenue_contribution_pct": 0.55,
+    "channel": "brand",
+    "therapy_area": "Pulmonary Hypertension"
+  },
+  "remodulin": {
+    "generic_name": "treprostinil",
+    "brand_name": "Remodulin",
+    "company": "United Therapeutics",
+    "ticker": "UTHR",
+    "revenue_contribution_pct": 0.25,
+    "channel": "brand",
+    "therapy_area": "Pulmonary Hypertension"
+  },
+  "leqvio": {
+    "generic_name": "inclisiran",
+    "brand_name": "Leqvio",
+    "company": "Novartis",
+    "ticker": "NVS",
+    "revenue_contribution_pct": 0.02,
+    "channel": "brand",
+    "therapy_area": "Cardiovascular/siRNA"
+  },
+  "atorvastatin": {
+    "generic_name": "atorvastatin",
+    "brand_name": "Lipitor (generic)",
+    "company": "Multiple",
+    "ticker": "PFE",
+    "revenue_contribution_pct": 0.01,
+    "channel": "generic",
+    "therapy_area": "Cardiovascular"
+  },
+  "metformin": {
+    "generic_name": "metformin",
+    "brand_name": "Glucophage (generic)",
+    "company": "Multiple",
+    "ticker": null,
+    "revenue_contribution_pct": null,
+    "channel": "generic",
+    "therapy_area": "Diabetes"
+  },
+  "lisinopril": {
+    "generic_name": "lisinopril",
+    "brand_name": "Prinivil/Zestril (generic)",
+    "company": "Multiple",
+    "ticker": null,
+    "revenue_contribution_pct": null,
+    "channel": "generic",
+    "therapy_area": "Cardiovascular"
+  },
+  "amlodipine": {
+    "generic_name": "amlodipine",
+    "brand_name": "Norvasc (generic)",
+    "company": "Multiple",
+    "ticker": "PFE",
+    "revenue_contribution_pct": 0.01,
+    "channel": "generic",
+    "therapy_area": "Cardiovascular"
+  },
+  "metoprolol": {
+    "generic_name": "metoprolol",
+    "brand_name": "Lopressor (generic)",
+    "company": "Multiple",
+    "ticker": null,
+    "revenue_contribution_pct": null,
+    "channel": "generic",
+    "therapy_area": "Cardiovascular"
+  },
+  "tivdak": {
+    "generic_name": "tisotumab vedotin",
+    "brand_name": "Tivdak",
+    "company": "Pfizer",
+    "ticker": "PFE",
+    "revenue_contribution_pct": 0.01,
+    "channel": "brand",
+    "therapy_area": "Oncology/ADC"
+  },
+  "eliquis": {
+    "generic_name": "apixaban",
+    "brand_name": "Eliquis",
+    "company": "Bristol-Myers Squibb",
+    "ticker": "BMY",
+    "revenue_contribution_pct": 0.28,
+    "channel": "brand",
+    "therapy_area": "Cardiovascular"
+  },
+  "jardiance": {
+    "generic_name": "empagliflozin",
+    "brand_name": "Jardiance",
+    "company": "Eli Lilly",
+    "ticker": "LLY",
+    "revenue_contribution_pct": 0.06,
+    "channel": "brand",
+    "therapy_area": "Diabetes/SGLT2"
+  },
+  "dupixent": {
+    "generic_name": "dupilumab",
+    "brand_name": "Dupixent",
+    "company": "Regeneron/Sanofi",
+    "ticker": "REGN",
+    "revenue_contribution_pct": 0.45,
+    "channel": "brand",
+    "therapy_area": "Immunology"
+  },
+  "stelara": {
+    "generic_name": "ustekinumab",
+    "brand_name": "Stelara",
+    "company": "Johnson & Johnson",
+    "ticker": "JNJ",
+    "revenue_contribution_pct": 0.10,
+    "channel": "brand",
+    "therapy_area": "Immunology"
+  }
+}
